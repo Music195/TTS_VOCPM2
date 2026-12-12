@@ -135,7 +135,7 @@ MyDrive/burmese_style_tts/styled_output.wav
   very long chunk, which is slow and can sound unnatural.
 - Use a **clean reference recording**: one speaker, no music, little background noise.
 - If you give a transcript, it must match the words in the recording **exactly**.
-- In batch mode (Cell 4) the style tag is applied only in Zero-Shot mode. In the studio (Cell 5) it is applied in both modes.
+- In batch mode (Cell 4) the script is split by **new line** (one line = one clip), and the one style you enter in Cell 1 is added to **every line** in both modes. Leave it blank for the most consistent voice. Cell 4b then makes all clips the same loudness (copies go in `wav_<script>_norm`).
 
 ### Troubleshooting
 
@@ -284,7 +284,7 @@ MyDrive/burmese_style_tts/styled_output.wav
   အပိုင်းတစ်ခုတည်းအဖြစ် ယူမှာဖြစ်လို့ နှေးပြီး အသံ သဘာဝမကျ ဖြစ်နိုင်ပါတယ်။
 - **ကြည်လင်တဲ့ နမူနာအသံ** ကို သုံးပါ။ ပြောသူ တစ်ယောက်တည်း၊ နောက်ခံတေးဂီတ မပါ၊ ဆူညံသံ နည်းပါးရပါမယ်။
 - စာသားဖိုင် ထည့်မယ်ဆိုရင် အသံဖိုင်ထဲက စကားလုံးတွေနဲ့ **အတိအကျ** တူရပါမယ်။
-- Batch mode (Cell 4) မှာ style tag ကို Zero-Shot ပုံစံမှာပဲ သုံးပါတယ်။ Studio (Cell 5) မှာတော့ ပုံစံ နှစ်မျိုးလုံးမှာ သုံးပါတယ်။
+- Batch mode (Cell 4) မှာ script ကို **စာကြောင်းအလိုက်** ခွဲပါတယ် (တစ်ကြောင်း = clip တစ်ခု)။ Cell 1 မှာ ထည့်တဲ့ style တစ်ခုကို ပုံစံ နှစ်မျိုးလုံးမှာ **စာကြောင်းတိုင်း** ထည့်ပေးပါတယ်။ အသံ အညီဆုံးဖြစ်ချင်ရင် ဗလာထားပါ။ ပြီးရင် Cell 4b က clip အားလုံးကို အသံကျယ်နှုန်း တူအောင် လုပ်ပေးပါတယ် (`wav_<script>_norm` ထဲမှာ သိမ်းပါတယ်)။
 
 ### ပြဿနာ ဖြေရှင်းနည်းများ
 
