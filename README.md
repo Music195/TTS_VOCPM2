@@ -37,12 +37,26 @@ The model is downloaded from Hugging Face the first time it loads, which takes a
 By default the notebooks look for these files in your Drive:
 
 ```
-MyDrive/Why/ref/fv_voice.wav   ← reference voice recording
-MyDrive/Why/ref/fv_text.txt    ← transcript of that recording (optional)
+MyDrive/ref_voice/voice5/fv_voice.wav   ← reference voice recording
+MyDrive/ref_voice/voice5/fv_text.txt    ← transcript of that recording (optional)
 ```
 
-Put your files there, or change `REFERENCE_WAV` and `REFERENCE_TRANSCRIPT` in **Cell 1** of `TTS_Voice.ipynb`
-(and the default paths in the Cell 5 form) to point at your own files.
+To change the voice, edit one word at the top of **Cell 1** of `TTS_Voice.ipynb`, then run Cell 1 again:
+
+```
+VOICE = "voice5"
+```
+
+| `VOICE` | Use it for |
+|---|---|
+| `voice5` | normal voice (default) |
+| `lively` | facts, openings |
+| `calm` | danger, first aid, serious topics |
+| `sad` | sad stories |
+| `mystery` | suspense, unsolved stories |
+
+The name is a folder inside `MyDrive/ref_voice/`. To add your own voice, make a new folder there with `fv_voice.wav` and
+`fv_text.txt`, and use its name. The Cell 5 form has its own path box, so change the folder name there too.
 
 ### Cloning modes
 
@@ -59,7 +73,7 @@ To use Zero-Shot mode in the batch workflow, set `hasTranscript = False` in Cell
 
 > ⚠️ Run the cells **in order, from top to bottom**. Each cell depends on the one before it.
 
-#### A. Batch mode: turn a whole script file into audio (Cells 1–4)
+#### A. Batch mode: turn a whole script file into audio (Cells 1–4b)
 
 1. **Cell 1: Setup.** Installs packages and mounts Google Drive. You are asked for a voice style
    (for example `[Energetic]`); press Enter to leave it blank.
@@ -68,16 +82,18 @@ To use Zero-Shot mode in the batch workflow, set `hasTranscript = False` in Cell
 3. **Cell 3: Helper functions.** Loads the code that reads the file and splits it into sentences
    at the Burmese full stop **`။`**.
 4. **Cell 4: Generate.** Loads VoxCPM2 on the GPU and creates one audio file per sentence.
+5. **Cell 4b: Same loudness.** Saves a copy of every clip at the same loudness (-22 LUFS). The originals are kept.
 
 **Output** (saved next to your script file):
 
 ```
 your_folder/
 ├── TTS.txt                     ← your input script
-├── wav/
+├── wav_TTS/                    ← wav_<script name>, from Cell 4
 │   ├── 1.wav                   ← sentence 1
 │   ├── 2.wav                   ← sentence 2
 │   └── ...
+├── wav_TTS_norm/               ← the same clips at equal loudness, from Cell 4b
 └── TTS_cloned_output.txt       ← the text that was spoken, in order
 ```
 
@@ -125,8 +141,8 @@ MyDrive/burmese_style_tts/styled_output.wav
 
 | Setting | Value | Meaning |
 |---|---|---|
-| `cfg_value` | `2.0` | How closely the model follows the text and voice prompt |
-| `inference_timesteps` | `10` | Quality vs. speed. Higher is slower and may sound smoother |
+| `cfg_value` | `2.0` (Cell 5: `2.1`) | How closely the model follows the text and voice prompt |
+| `inference_timesteps` | `15` (`design_voice.ipynb`: `10`) | Quality vs. speed. Higher is slower and may sound smoother |
 | `load_denoiser` | `False` | The denoiser is not loaded, which saves memory and time |
 
 ### Tips
@@ -135,7 +151,7 @@ MyDrive/burmese_style_tts/styled_output.wav
   very long chunk, which is slow and can sound unnatural.
 - Use a **clean reference recording**: one speaker, no music, little background noise.
 - If you give a transcript, it must match the words in the recording **exactly**.
-- In batch mode (Cell 4) the script is split by **new line** (one line = one clip), and the one style you enter in Cell 1 is added to **every line** in both modes. Leave it blank for the most consistent voice. Cell 4b then makes all clips the same loudness (copies go in `wav_<script>_norm`).
+- In batch mode (Cell 4) the script is split at **`။`** (one sentence = one clip). To split by new line instead, set `split_by_newline = True` in Cell 3. The one style you enter in Cell 1 is added to **every clip** in both modes. Leave it blank for the most consistent voice. Cell 4b then makes all clips the same loudness (copies go in `wav_<script>_norm`).
 
 ### Troubleshooting
 
@@ -187,12 +203,26 @@ Model ကို ပထမဆုံးအကြိမ် load လုပ်ချ�
 မူလအနေနဲ့ notebook တွေက Drive ထဲက ဒီဖိုင်တွေကို ရှာပါတယ်။
 
 ```
-MyDrive/Why/ref/fv_voice.wav   ← နမူနာအသံဖိုင်
-MyDrive/Why/ref/fv_text.txt    ← အဲဒီအသံရဲ့ စာသား (မထည့်လည်းရ)
+MyDrive/ref_voice/voice5/fv_voice.wav   ← နမူနာအသံဖိုင်
+MyDrive/ref_voice/voice5/fv_text.txt    ← အဲဒီအသံရဲ့ စာသား (မထည့်လည်းရ)
 ```
 
-သင့်ဖိုင်တွေကို အဲဒီနေရာမှာ ထားပါ။ ဒါမှမဟုတ် `TTS_Voice.ipynb` ရဲ့ **Cell 1** ထဲက `REFERENCE_WAV` နဲ့ `REFERENCE_TRANSCRIPT` ကို
-(Cell 5 form ထဲက မူလ path တွေကိုပါ) သင့်ဖိုင်တည်နေရာအတိုင်း ပြောင်းပေးပါ။
+အသံပြောင်းချင်ရင် `TTS_Voice.ipynb` ရဲ့ **Cell 1** ထိပ်က စကားလုံးတစ်လုံးကို ပြောင်းပြီး Cell 1 ကို ပြန် run ပါ။
+
+```
+VOICE = "voice5"
+```
+
+| `VOICE` | ဘယ်နေရာမှာ သုံးလဲ |
+|---|---|
+| `voice5` | ပုံမှန်အသံ (မူလ) |
+| `lively` | အချက်အလက်များ၊ အဖွင့်များ |
+| `calm` | အန္တရာယ်၊ ရှေးဦးသူနာပြု၊ လေးနက်တဲ့ အကြောင်းအရာများ |
+| `sad` | ဝမ်းနည်းစရာ ဇာတ်လမ်းများ |
+| `mystery` | လျှို့ဝှက်ဆန်းကြယ် ဇာတ်လမ်းများ |
+
+ဒီနာမည်ဟာ `MyDrive/ref_voice/` ထဲက folder နာမည်ပါ။ ကိုယ့်အသံ ထည့်ချင်ရင် အဲဒီထဲမှာ folder အသစ်တစ်ခု လုပ်ပြီး `fv_voice.wav` နဲ့
+`fv_text.txt` ကို ထည့်ပါ၊ ပြီးရင် အဲဒီ folder နာမည်ကို သုံးပါ။ Cell 5 form မှာ path အကွက် သီးသန့်ရှိလို့ အဲဒီမှာလည်း folder နာမည်ကို ပြောင်းပေးပါ။
 
 ### Cloning ပုံစံ နှစ်မျိုး
 
@@ -209,7 +239,7 @@ Batch mode မှာ Zero-Shot ပုံစံ သုံးချင်ရင်
 
 > ⚠️ Cell တွေကို **အပေါ်ကနေ အောက်ကို အစဉ်လိုက်** run ပါ။ Cell တစ်ခုချင်းစီဟာ အရင် cell ပေါ်မှာ မှီခိုနေပါတယ်။
 
-#### A. Batch Mode: Script ဖိုင်တစ်ခုလုံးကို အသံပြောင်းခြင်း (Cell 1–4)
+#### A. Batch Mode: Script ဖိုင်တစ်ခုလုံးကို အသံပြောင်းခြင်း (Cell 1–4b)
 
 1. **Cell 1: ပြင်ဆင်ခြင်း။** Package တွေ install လုပ်ပြီး Google Drive ကို mount လုပ်ပါတယ်။ Voice style
    (ဥပမာ `[Energetic]`) ထည့်ခိုင်းပါလိမ့်မယ်။ မထည့်ချင်ရင် Enter နှိပ်လိုက်ပါ။
@@ -217,16 +247,18 @@ Batch mode မှာ Zero-Shot ပုံစံ သုံးချင်ရင်
    မြန်မာ script ဖိုင် (`.txt` သို့မဟုတ် `.md`) ကို ရွေးပါ။ ရွေးလိုက်တဲ့ path ကို dropdown အောက်မှာ ပြပေးပါမယ်။
 3. **Cell 3: Helper function များ။** ဖိုင်ကိုဖတ်ပြီး မြန်မာ ပုဒ်မ **`။`** နေရာတိုင်းမှာ ဝါကျတွေ ခွဲပေးတဲ့ code တွေကို load လုပ်ပါတယ်။
 4. **Cell 4: အသံထုတ်ခြင်း။** VoxCPM2 ကို GPU ပေါ် load လုပ်ပြီး ဝါကျတစ်ကြောင်းကို အသံဖိုင်တစ်ခုစီ ထုတ်ပေးပါတယ်။
+5. **Cell 4b: အသံကျယ်နှုန်း ညှိခြင်း။** Clip တိုင်းကို အသံကျယ်နှုန်း တူအောင် (-22 LUFS) လုပ်ပြီး မိတ္တူ သိမ်းပေးပါတယ်။ မူရင်းဖိုင်တွေ မပျက်ပါဘူး။
 
 **ရလဒ်** (script ဖိုင်ရှိတဲ့ folder ထဲမှာပဲ သိမ်းပေးပါတယ်)
 
 ```
 your_folder/
 ├── TTS.txt                     ← သင့်ရဲ့ script ဖိုင်
-├── wav/
+├── wav_TTS/                    ← wav_<script နာမည်> (Cell 4)
 │   ├── 1.wav                   ← ဝါကျ ၁
 │   ├── 2.wav                   ← ဝါကျ ၂
 │   └── ...
+├── wav_TTS_norm/               ← အသံကျယ်နှုန်း ညှိပြီးသား clip များ (Cell 4b)
 └── TTS_cloned_output.txt       ← ဖတ်ခဲ့တဲ့ စာသားများ (အစဉ်လိုက်)
 ```
 
@@ -274,8 +306,8 @@ MyDrive/burmese_style_tts/styled_output.wav
 
 | Setting | တန်ဖိုး | အဓိပ္ပာယ် |
 |---|---|---|
-| `cfg_value` | `2.0` | Model က စာသားနဲ့ အသံ prompt ကို ဘယ်လောက် တိတိကျကျ လိုက်နာမလဲ |
-| `inference_timesteps` | `10` | အရည်အသွေးနဲ့ အမြန်နှုန်း ချိန်ညှိချက်။ များလေ နှေးလေ၊ အသံ ပိုချောမွေ့နိုင်လေ |
+| `cfg_value` | `2.0` (Cell 5: `2.1`) | Model က စာသားနဲ့ အသံ prompt ကို ဘယ်လောက် တိတိကျကျ လိုက်နာမလဲ |
+| `inference_timesteps` | `15` (`design_voice.ipynb`: `10`) | အရည်အသွေးနဲ့ အမြန်နှုန်း ချိန်ညှိချက်။ များလေ နှေးလေ၊ အသံ ပိုချောမွေ့နိုင်လေ |
 | `load_denoiser` | `False` | Denoiser ကို load မလုပ်တဲ့အတွက် memory နဲ့ အချိန် သက်သာပါတယ် |
 
 ### အကြံပြုချက်များ
@@ -284,7 +316,7 @@ MyDrive/burmese_style_tts/styled_output.wav
   အပိုင်းတစ်ခုတည်းအဖြစ် ယူမှာဖြစ်လို့ နှေးပြီး အသံ သဘာဝမကျ ဖြစ်နိုင်ပါတယ်။
 - **ကြည်လင်တဲ့ နမူနာအသံ** ကို သုံးပါ။ ပြောသူ တစ်ယောက်တည်း၊ နောက်ခံတေးဂီတ မပါ၊ ဆူညံသံ နည်းပါးရပါမယ်။
 - စာသားဖိုင် ထည့်မယ်ဆိုရင် အသံဖိုင်ထဲက စကားလုံးတွေနဲ့ **အတိအကျ** တူရပါမယ်။
-- Batch mode (Cell 4) မှာ script ကို **စာကြောင်းအလိုက်** ခွဲပါတယ် (တစ်ကြောင်း = clip တစ်ခု)။ Cell 1 မှာ ထည့်တဲ့ style တစ်ခုကို ပုံစံ နှစ်မျိုးလုံးမှာ **စာကြောင်းတိုင်း** ထည့်ပေးပါတယ်။ အသံ အညီဆုံးဖြစ်ချင်ရင် ဗလာထားပါ။ ပြီးရင် Cell 4b က clip အားလုံးကို အသံကျယ်နှုန်း တူအောင် လုပ်ပေးပါတယ် (`wav_<script>_norm` ထဲမှာ သိမ်းပါတယ်)။
+- Batch mode (Cell 4) မှာ script ကို **`။`** နေရာမှာ ခွဲပါတယ် (ဝါကျတစ်ကြောင်း = clip တစ်ခု)။ စာကြောင်းအလိုက် ခွဲချင်ရင် Cell 3 ထဲမှာ `split_by_newline = True` လို့ ပြောင်းပါ။ Cell 1 မှာ ထည့်တဲ့ style တစ်ခုကို ပုံစံ နှစ်မျိုးလုံးမှာ **clip တိုင်း** ထည့်ပေးပါတယ်။ အသံ အညီဆုံးဖြစ်ချင်ရင် ဗလာထားပါ။ ပြီးရင် Cell 4b က clip အားလုံးကို အသံကျယ်နှုန်း တူအောင် လုပ်ပေးပါတယ် (`wav_<script>_norm` ထဲမှာ သိမ်းပါတယ်)။
 
 ### ပြဿနာ ဖြေရှင်းနည်းများ
 
